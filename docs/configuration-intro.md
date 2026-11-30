@@ -120,7 +120,7 @@ Goal: external traffic, OIDC, audit you can ship to compliance, multi-replica be
 | `plugins[]` | Tool-gate / transform / identity / cluster / catalog plugins. Rate limiting, IP allowlist, circuit breakers all live here. Each entry carries its own `signature.trusted_keys:` + `granted_capabilities:` (per-entry, not a wiring block). | [`PluginEntryConfig`](#pluginentryconfig) |
 | `observability.metrics` / `traces` | Prometheus scrape endpoint + OTLP traces to your collector. | [`MetricsConfig`](#metricsconfig), [`TracesConfig`](#tracesconfig) |
 
-**Cluster pub/sub inheritance.** Capability `store:`/`bus:` overrides default to `kind: cluster` (the cluster backend's primitive) when omitted, so when `cluster.kind` is `redis` or `nats`, `mcp.configurations.delivery.bus` and `mcp.configurations.cancellation.bus` automatically use the cluster's pub/sub. Server-initiated messages (cancellations, sampling responses, elicitations) reach the right replica without operator config. Override these only when you explicitly want single-replica behaviour despite a cluster (e.g. `bus: { kind: memory }`).
+**Cluster pub/sub inheritance.** Capability `store:`/`bus:` overrides default to `kind: cluster` (the cluster backend's primitive) when omitted, so when `cluster.kind` is `redis` or `nats`, `mcp.configurations.delivery.bus` and `mcp.configurations.cancellation.bus` automatically use the cluster's pub/sub. Server-initiated messages (cancellations, elicitations) reach the right replica without operator config. Override these only when you explicitly want single-replica behaviour despite a cluster (e.g. `bus: { kind: memory }`).
 
 ---
 
@@ -131,7 +131,7 @@ Goal: pipeline tools, server-initiated suspensions, per-plugin observability car
 | Feature | Block | Reference |
 |---|---|---|
 | Pipeline bindings — multi-step tools that chain HTTP / SQL / Command / Transform / CEL gate steps. | `mcp.capabilities.tools[].backend: { kind: pipeline, steps: [...] }` | [`PipelineBackendConfig`](#pipelinebackendconfig), [`PipelineStepConfig`](#pipelinestepconfig) |
-| Suspending pipeline steps — `elicitation`, `sampling`, `roots_list`. The pipeline pauses, the gateway sends a server-initiated request, the step resumes when the client responds. | `mcp.capabilities.tools[].backend.steps[].kind: elicitation \| sampling \| roots_list` | [`PipelineElicitationStepConfig`](#pipelineelicitationstepconfig), [`PipelineSamplingStepConfig`](#pipelinesamplingstepconfig), [`PipelineRootsListStepConfig`](#pipelinerootsliststepconfig) |
+| Suspending pipeline steps — `elicitation`, `gather`. The pipeline pauses, the gateway sends an `elicitation/create` request, the step resumes when the client responds. | `mcp.capabilities.tools[].backend.steps[].kind: elicitation \| gather` | [`PipelineStepConfig`](#pipelinestepconfig) |
 | Approval gates — block a tool call until a human approves it via callback URL. | `governance.approvals` + plugin entry for the approvals provider | [`ApprovalsConfig`](#approvalsconfig) |
 | MCP App URL — link a resource to a rich UI for client-side rendering. | `mcp.capabilities.resources[].mcp_app_url` / `mcp.capabilities.resource_templates[].mcp_app_url` (CEL-templatable) | [`BackendConfig`](#backendconfig) |
 | Resource subscription with custom watch strategy — push-based change notification with `notifications/resources/updated`. | `mcp.capabilities.resources[].watch` / `mcp.capabilities.resource_templates[].watch` | [`ResourceWatchConfig`](#resourcewatchconfig) |
