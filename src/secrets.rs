@@ -48,7 +48,9 @@ NOTES:
     Multiple files merge in argument order with later-wins semantics
     (matches `MCPG_CONFIG=a.yaml:b.yaml` at runtime). Does NOT apply
     `MCPG_*` env-var overrides — the scanner inspects the files as
-    written.
+    written. A URI of a scheme that is not one of the gateway's own
+    (cred, env, file, vault) shows its scheme only, because it can be
+    an address with a password in it.
 
 EXIT CODES:
     0 — scan succeeded
@@ -113,7 +115,7 @@ pub fn run(args: Vec<String>) -> ExitCode {
     }
 
     let mut refs = Vec::new();
-    scan_value(&merged, "", &mut refs);
+    scan_value(&merged, "", &[], &mut refs);
     refs.sort();
     refs.dedup();
 
